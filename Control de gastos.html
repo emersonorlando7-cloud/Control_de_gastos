@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#172033">
+<title>Control de gastos</title>
+<style>
+:root{--bg:#f4f6fb;--surface:#fff;--ink:#172033;--muted:#748096;--line:#e5e9f1;--primary:#5658d9;--primary-dark:#4244bd;--green:#14845f;--red:#d64c60;--amber:#bd7b19;--shadow:0 8px 28px #202b4d0b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}button{border:0;border-radius:10px;background:var(--primary);color:white;padding:10px 14px;font-weight:650;cursor:pointer}button:hover{background:var(--primary-dark)}button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#eef0ff;color:#4446b8}.secondary:hover{background:#e1e3ff}.outline{background:white;color:#596276;border:1px solid var(--line)}.danger{background:#fff0f1;color:var(--red)}.danger:hover{background:#ffe1e4}.small{padding:6px 9px;font-size:12px}.muted{color:var(--muted)}.positive{color:var(--green)}.negative{color:var(--red)}
+header{background:#172033;color:#fff;padding:15px max(18px,calc((100vw - 1360px)/2));display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.brand{font-size:21px;font-weight:850;letter-spacing:-.5px}.head-actions{display:flex;gap:8px;flex-wrap:wrap}.head-actions button{background:#303b56}.head-actions button:hover{background:#414e6c}
+.layout{max-width:1360px;margin:auto;padding:18px}.nav{display:flex;gap:7px;overflow-x:auto;padding:0 0 14px;scrollbar-width:thin}.nav button{white-space:nowrap;background:transparent;color:var(--muted);border:1px solid var(--line);padding:9px 13px}.nav button.active{background:#e9eaff;color:#4143b9;border-color:#d7d9ff}
+.page{display:none}.page.active{display:block}.grid{display:grid;gap:14px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:14px}.two{grid-template-columns:1.1fr .9fr}.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:var(--shadow);min-width:0;position:relative}.card h2{font-size:17px;margin:0 0 13px;padding-right:22px}.card h3{font-size:14px;margin:0 0 10px}.stat-label{font-size:12px;color:var(--muted)}.stat-value{font-size:25px;font-weight:850;letter-spacing:-.5px;margin:4px 0}.stat-sub{font-size:11px;color:var(--muted)}
+.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}.toolbar h2{margin:0 auto 0 0;padding-right:0}.toolbar input,.toolbar select{width:auto;min-width:140px;max-width:230px;flex:1}
+label{display:block;font-size:12px;font-weight:700;color:#505b70;margin-bottom:5px}.field{margin-bottom:11px}input,select,textarea{width:100%;border:1px solid #dce2ec;border-radius:9px;background:#fff;color:var(--ink);padding:10px 11px;outline:none;min-width:0}input:focus,select:focus,textarea:focus{border-color:#8889e8;box-shadow:0 0 0 3px #5658d91a}input[type=checkbox]{width:auto}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.full{grid-column:1/-1}
+.tablewrap{width:100%;overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}th{text-align:left;color:var(--muted);font-weight:700;background:#fafbfe}th,td{padding:10px 9px;border-bottom:1px solid var(--line);vertical-align:middle}td.amount{text-align:right;font-weight:750}td.actions{text-align:right}
+.pill{display:inline-block;padding:4px 8px;border-radius:30px;font-size:10px;font-weight:750;background:#edf0f6;color:#596579}.pill.income{background:#e4f6ee;color:#11764f}.pill.expense{background:#fff0f1;color:#c43e50}.pill.warn{background:#fff5e4;color:#a66a0c}
+.progress{height:8px;background:#edf0f5;border-radius:20px;overflow:hidden;margin:7px 0}.progress span{display:block;height:100%;border-radius:20px;background:var(--primary)}.budget{margin:13px 0}.budgethead{display:flex;justify-content:space-between;gap:8px;font-size:12px}.barlist{display:grid;gap:12px}.baritem{display:grid;grid-template-columns:105px minmax(30px,1fr) 90px;gap:8px;align-items:center;font-size:12px}.bartrack{height:8px;border-radius:20px;background:#edf0f5;overflow:hidden}.bartrack span{display:block;height:100%;background:#7475e6;border-radius:20px}
+.notice{padding:11px 13px;border:1px solid #e0e3ff;background:#f1f2ff;color:#4546a7;border-radius:10px;font-size:12px;margin:10px 0}.empty{text-align:center;padding:25px;color:var(--muted)}canvas{width:100%;height:220px;display:block}.legend{display:flex;gap:14px;font-size:11px;color:var(--muted);margin-top:7px}
+.modal{position:fixed;inset:0;background:#10162999;display:none;align-items:center;justify-content:center;padding:16px;z-index:10}.modal.open{display:flex}.modalbox{background:white;width:min(590px,100%);max-height:94vh;overflow:auto;border-radius:17px;padding:19px;box-shadow:0 20px 70px #0003}.modalhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.modalhead h2{margin:0;font-size:18px}.close{background:#eff1f6;color:#566075;padding:6px 10px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:24px 10px}.inline-note{font-size:11px;color:var(--muted)}.right{text-align:right}.hidden{display:none!important}
+/* --- filas reordenables --- */
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row-main{min-width:0}
+.row-side{text-align:right;white-space:nowrap}
+.row-actions{display:flex;gap:5px;justify-content:flex-end;margin-top:5px}
+.drag-handle{cursor:grab;color:#c3cbd9;user-select:none;touch-action:none;font-size:13px;letter-spacing:-2px;padding:3px 5px;border-radius:6px;line-height:1;display:inline-block;font-weight:800}
+.drag-handle:hover{color:#8b95a8;background:#f1f3f8}
+.drag-handle:active{cursor:grabbing}
+.dragging{opacity:.45;background:#f6f7ff;border-radius:10px}
+.card-handle{position:absolute;top:8px;right:9px;font-size:12px;z-index:2}
+.nav .drag-handle{font-size:10px;margin-right:3px;letter-spacing:-3px}
+.catrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.catrow:last-child{border-bottom:0}
+/* --- NUEVO: chips de recurrentes --- */
+.chipbar{display:flex;gap:6px;flex-wrap:wrap;margin-top:3px}
+.chip{background:#eef0ff;color:#4446b8;padding:7px 11px;font-size:12px;font-weight:650;border-radius:20px;cursor:pointer;border:0;text-align:left;line-height:1.2}
+.chip:hover{background:#e1e3ff}
+.chip.active{background:var(--primary);color:#fff}
+.recinfo{font-size:11px;color:var(--muted);margin-top:7px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:18px}
+.recinfo button{padding:3px 8px;font-size:11px}
+@media(max-width:600px){.row{grid-template-columns:auto minmax(0,1fr)}.row-side{grid-column:1/-1;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:8px}.row-actions{margin-top:0}}
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.two,.three{grid-template-columns:1fr}}
+@media(max-width:600px){
+ body{font-size:13px}header{position:sticky;top:0;z-index:5;padding:10px 12px}.brand{font-size:18px}.head-actions{width:100%;display:grid;grid-template-columns:1fr 1fr}.head-actions button{font-size:12px;padding:9px 6px}
+ .layout{padding:12px 9px}.nav{gap:5px;padding-bottom:11px}.nav button{font-size:11px;padding:8px 10px}.stats{gap:8px}.card{padding:12px;border-radius:13px}.stat-value{font-size:20px;overflow-wrap:anywhere}.stat-label{font-size:11px}.stat-sub{font-size:10px}
+ .card h2{font-size:15px}.toolbar{gap:7px}.toolbar input,.toolbar select{min-width:calc(50% - 5px);max-width:none;font-size:13px}.toolbar h2{flex:1 1 100%}
+ .formgrid{grid-template-columns:1fr 1fr;gap:0 8px}.formgrid .full{grid-column:1/-1}
+ .tablewrap{margin:0 -2px}table{min-width:650px}#recentTable{min-width:0}#recentTable tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;padding:8px 3px;border-bottom:1px solid var(--line)}#recentTable td{padding:2px 0;border:0;white-space:normal}#recentTable td:nth-child(1){grid-column:1}#recentTable td:nth-child(2){grid-column:1;font-size:10px;color:var(--muted)}#recentTable td:nth-child(3){grid-column:2;grid-row:1/3;align-self:center;white-space:nowrap}
+ .baritem{grid-template-columns:85px minmax(20px,1fr) 76px;gap:6px;font-size:11px}.baritem b{font-size:10px}canvas{height:180px}
+ .modal{align-items:flex-end;padding:0}.modalbox{width:100%;max-height:94dvh;border-radius:18px 18px 0 0;padding:16px 13px calc(16px + env(safe-area-inset-bottom))}.modalbox button{min-height:41px}input,select,textarea{font-size:16px}
+ footer{padding:17px 5px}
+}
+@media(max-width:370px){.stat-value{font-size:17px}.formgrid{grid-template-columns:1fr}.formgrid .full{grid-column:auto}.toolbar input,.toolbar select{min-width:100%}}
+</style>
+</head>
+<body>
+<header><div class="brand" id="brand">▣ Control de gastos</div><div class="head-actions"><button id="newTxTop">＋ Nuevo movimiento</button><button id="backupTop">⇩ Respaldo</button></div></header>
+<div class="layout">
+<nav class="nav" id="nav">
+<button class="active" data-id="dashboard" data-page="dashboard"><span class="drag-handle" title="Arrastrar para mover">⋮⋮</span>Resumen</button>
+<button data-id="transactions" data-page="transactions"><span class="drag-handle" title="Arrastrar para mover">⋮⋮</span>Movimientos</button>
+<button data-id="budgets" data-page="budgets"><span class="drag-handle" title="Arrastrar para mover">⋮⋮</span>Presupuestos</button>
+<button data-id="accounts" data-page="accounts"><span class="drag-handle" title="Arrastrar para mover">⋮⋮</span>Cuentas</button>
+<button data-id="goals" data-page="goals"><span class="drag-handle" title="Arrastrar para mover">⋮⋮</span>Metas de ahorro</button>
+<button data-id="recurring" data-page="recurring"><span class="drag-handle" title="Arrastrar para mover">⋮⋮</span>Recurrentes</button>
+<button data-id="debts" data-page="debts"><span class="drag-handle" title="Arrastrar para mover">⋮⋮</span>Deudas</button>
+<button data-id="reports" data-page="reports"><span class="drag-handle" title="Arrastrar para mover">⋮⋮</span>Informes</button>
+<button data-id="settings" data-page="settings"><span class="drag-handle" title="Arrastrar para mover">⋮⋮</span>Datos y ajustes</button>
+</nav>
+<section class="page active" id="dashboard">
+<div class="toolbar"><select id="dashPeriod"><option value="month">Este mes</option><option value="last">Mes anterior</option><option value="year">Este año</option><option value="all">Todo el tiempo</option></select><span class="muted" id="dashCount"></span></div>
+<div class="grid stats" data-grid="stats">
+<div class="card" data-id="st-income"><span class="drag-handle card-handle" title="Arrastrar para mover">⋮⋮</span><div class="stat-label">Ingresos</div><div class="stat-value positive" id="sIncome">Q0.00</div><div class="stat-sub">Dinero recibido</div></div>
+<div class="card" data-id="st-expense"><span class="drag-handle card-handle" title="Arrastrar para mover">⋮⋮</span><div class="stat-label">Gastos</div><div class="stat-value negative" id="sExpense">Q0.00</div><div class="stat-sub">Dinero gastado</div></div>
+<div class="card" data-id="st-balance"><span class="drag-handle card-handle" title="Arrastrar para mover">⋮⋮</span><div class="stat-label">Balance</div><div class="stat-value" id="sBalance">Q0.00</div><div class="stat-sub">Ingresos menos gastos</div></div>
+<div class="card" data-id="st-saving"><span class="drag-handle card-handle" title="Arrastrar para mover">⋮⋮</span><div class="stat-label">Tasa de ahorro</div><div class="stat-value" id="sSaving">0%</div><div class="stat-sub">Del ingreso del periodo</div></div>
+</div>
+<div class="grid two" data-grid="main" style="margin-bottom:14px"><div class="card" data-id="card-flow"><span class="drag-handle card-handle" title="Arrastrar para mover">⋮⋮</span><h2>Ingresos y gastos · últimos 6 meses</h2><canvas id="flowChart" width="700" height="250"></canvas><div class="legend"><span>🟣 Ingresos</span><span>🔴 Gastos</span></div></div><div class="card" data-id="card-cats"><span class="drag-handle card-handle" title="Arrastrar para mover">⋮⋮</span><h2>Gastos por categoría</h2><div id="dashCategories" class="barlist"></div></div></div>
+<div class="grid two" data-grid="bottom"><div class="card" data-id="card-recent"><span class="drag-handle card-handle" title="Arrastrar para mover">⋮⋮</span><h2>Movimientos recientes</h2><div class="tablewrap"><table id="recentTable"><tbody id="recentRows"></tbody></table></div><button class="secondary small" style="margin-top:10px" data-go="transactions">Ver todos</button></div><div class="card" data-id="card-budget"><span class="drag-handle card-handle" title="Arrastrar para mover">⋮⋮</span><h2>Presupuestos del mes</h2><div id="dashBudget"></div><h3 style="margin-top:18px">Próximos pagos</h3><div id="upcoming"></div></div></div>
+</section>
+<section class="page" id="transactions">
+<div class="card"><div class="toolbar"><h2>Movimientos</h2><button id="newTx">＋ Agregar</button></div><div class="toolbar"><input id="txSearch" placeholder="Buscar movimiento..."><select id="txTypeFilter"><option value="all">Todos los tipos</option><option value="expense">Gastos</option><option value="income">Ingresos</option></select><select id="txMonthFilter"><option value="all">Todos los meses</option></select><select id="txCatFilter"><option value="all">Todas las categorías</option></select><select id="txAccountFilter"><option value="all">Todas las cuentas</option></select></div><div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Descripción</th><th>Tipo</th><th>Categoría</th><th>Cuenta</th><th style="text-align:right">Importe</th><th></th></tr></thead><tbody id="txRows"></tbody></table></div><div id="txFoot" class="inline-note"></div></div>
+</section>
+<section class="page" id="budgets">
+<div class="grid two"><div class="card"><h2>Crear o actualizar presupuesto</h2><div class="field"><label>Categoría de gasto</label><select id="budgetCat"></select></div><div class="field"><label>Límite mensual</label><input id="budgetAmount" type="text" inputmode="decimal" placeholder="0.00"><div class="inline-note">Puedes escribir operaciones: <b>250+120</b></div></div><button id="saveBudget">Guardar presupuesto</button></div><div class="card"><h2>Control mensual</h2><p class="muted">Compara lo que has gastado en cada categoría con el límite que estableciste. Los indicadores cambian al llegar al 80% y al superar el presupuesto.</p><div class="notice">Los presupuestos son personales y no bloquean compras ni movimientos. Arrastra <b>⋮⋮</b> para cambiar el orden.</div></div></div><div class="card" style="margin-top:14px"><h2>Estado de tus presupuestos</h2><div id="budgetRows"></div></div>
+</section>
+<section class="page" id="accounts">
+<div class="grid two"><div class="card"><h2>Agregar cuenta o billetera</h2><div class="field"><label>Nombre</label><input id="accountName" placeholder="Ej. Efectivo, Banco, Ahorros"></div><div class="field"><label>Tipo</label><select id="accountType"><option>Efectivo</option><option>Cuenta bancaria</option><option>Tarjeta de débito</option><option>Tarjeta de crédito</option><option>Billetera digital</option><option>Ahorros</option><option>Otro</option></select></div><div class="field"><label>Saldo inicial</label><input id="accountOpening" type="text" inputmode="decimal" placeholder="0.00"></div><button id="addAccount">Agregar cuenta</button></div><div class="card"><h2>Cómo se calcula</h2><p class="muted">El saldo mostrado parte del saldo inicial y suma ingresos y resta gastos asociados a esa cuenta. <b>Todo se recalcula automáticamente</b> al editar un movimiento, cambiar el saldo inicial o reasignar la cuenta.</p></div></div><div class="card" style="margin-top:14px"><h2>Tus cuentas</h2><div id="accountRows"></div></div>
+</section>
+<section class="page" id="goals">
+<div class="grid two"><div class="card"><h2>Nueva meta de ahorro</h2><div class="field"><label>Nombre de la meta</label><input id="goalName" placeholder="Ej. Fondo de emergencia"></div><div class="field"><label>Objetivo</label><input id="goalTarget" type="text" inputmode="decimal" placeholder="0.00"></div><div class="field"><label>Ya tienes ahorrado</label><input id="goalSaved" type="text" inputmode="decimal" placeholder="0.00"></div><div class="field"><label>Fecha objetivo (opcional)</label><input id="goalDate" type="date"></div><div class="inline-note" id="goalPreview" style="margin-bottom:9px"></div><button id="addGoal">Crear meta</button></div><div class="card"><h2>Consejo de ahorro</h2><p class="muted">Define un objetivo concreto y actualiza el monto ahorrado conforme avances. El progreso, lo que falta y el ahorro mensual sugerido se calculan solos.</p></div></div><div class="card" style="margin-top:14px"><h2>Mis metas</h2><div id="goalRows"></div></div>
+</section>
+<section class="page" id="recurring">
+<div class="grid two"><div class="card"><h2>Registrar pago recurrente</h2><div class="field"><label>Descripción</label><input id="recName" placeholder="Ej. Internet, alquiler, salario"></div><div class="formgrid"><div class="field"><label>Tipo</label><select id="recType"><option value="expense">Gasto</option><option value="income">Ingreso</option></select></div><div class="field"><label>Importe</label><input id="recAmount" type="text" inputmode="decimal"></div><div class="field"><label>Frecuencia</label><select id="recFreq"><option>Semanal</option><option>Quincenal</option><option>Mensual</option><option>Anual</option></select></div><div class="field"><label>Próxima fecha</label><input id="recDate" type="date"></div><div class="field full"><label>Categoría</label><select id="recCat"></select></div></div><button id="addRecurring">Guardar recurrente</button></div><div class="card"><h2>Recordatorio</h2><p class="muted">Los movimientos recurrentes se muestran como próximos pagos. Al pulsar <b>Registrar ahora</b> se abre el modal pre-rellenado con sus datos; puedes modificar cualquier campo antes de guardar y la próxima fecha se calcula automáticamente.</p></div></div><div class="card" style="margin-top:14px"><h2>Pagos e ingresos programados</h2><div id="recRows"></div></div>
+</section>
+<section class="page" id="debts">
+<div class="grid two"><div class="card"><h2>Agregar deuda o préstamo</h2><div class="field"><label>Concepto / a quién debes o quién te debe</label><input id="debtName" placeholder="Ej. Préstamo personal"></div><div class="formgrid"><div class="field"><label>Tipo</label><select id="debtType"><option value="owe">Yo debo</option><option value="owed">Me deben</option></select></div><div class="field"><label>Monto total</label><input id="debtTotal" type="text" inputmode="decimal"></div><div class="field"><label>Saldo pendiente</label><input id="debtRemaining" type="text" inputmode="decimal"></div><div class="field"><label>Fecha límite (opcional)</label><input id="debtDate" type="date"></div></div><button id="addDebt">Guardar deuda</button></div><div class="card"><h2>Seguimiento</h2><p class="muted">Registra las deudas que tienes y los préstamos que otras personas deben pagarte. Al usar <b>Abonar</b> se crea el movimiento automáticamente y el saldo pendiente se recalcula.</p></div></div><div class="card" style="margin-top:14px"><h2>Mis deudas y préstamos</h2><div id="debtRows"></div></div>
+</section>
+<section class="page" id="reports">
+<div class="toolbar"><h2>Informes</h2><select id="reportPeriod"><option value="month">Este mes</option><option value="last">Mes anterior</option><option value="year">Este año</option><option value="all">Todo el tiempo</option></select></div>
+<div class="grid stats"><div class="card"><div class="stat-label">Promedio por día con gasto</div><div class="stat-value" id="rAvg">Q0.00</div></div><div class="card"><div class="stat-label">Mayor gasto</div><div class="stat-value" id="rMax">Q0.00</div><div class="stat-sub" id="rMaxName">Sin datos</div></div><div class="card"><div class="stat-label">Movimientos</div><div class="stat-value" id="rCount">0</div></div><div class="card"><div class="stat-label">Categoría principal</div><div class="stat-value" id="rTop" style="font-size:18px">—</div></div></div>
+<div class="grid two"><div class="card"><h2>Gastos por categoría</h2><div class="tablewrap"><table><thead><tr><th>Categoría</th><th style="text-align:right">Total</th><th style="text-align:right">%</th></tr></thead><tbody id="rCats"></tbody></table></div></div><div class="card"><h2>Ingresos y gastos por mes</h2><canvas id="reportChart" width="700" height="250"></canvas></div></div>
+</section>
+<section class="page" id="settings">
+<div class="grid two"><div class="card"><h2>Preferencias</h2><div class="field"><label>Moneda</label><select id="currency"><option value="GTQ">Quetzal guatemalteco (GTQ)</option><option value="USD">Dólar estadounidense (USD)</option><option value="EUR">Euro (EUR)</option><option value="MXN">Peso mexicano (MXN)</option><option value="HNL">Lempira hondureño (HNL)</option><option value="SVC">Colón salvadoreño (SVC)</option></select></div><div class="field"><label>Nombre del registro (opcional)</label><input id="profile" placeholder="Mis finanzas"></div><button id="savePrefs">Guardar preferencias</button></div><div class="card"><h2>Respaldo y privacidad</h2><p class="muted">La información se guarda localmente en este navegador. No se envía a servidores. Descarga respaldos con frecuencia para evitar perder tus datos.</p><div class="toolbar"><button id="csvBtn">Exportar CSV</button><button class="secondary" id="jsonBtn">Respaldo JSON</button></div><div class="field"><label>Restaurar respaldo JSON</label><input id="importFile" type="file" accept=".json,application/json"></div><button class="danger" id="clearAll">Borrar todos los datos</button></div></div>
+<div class="card" style="margin-top:14px"><h2>Categorías</h2><p class="muted">Agrega, renombra, elimina y reordena tus categorías. Los cambios se aplican a todos los movimientos, presupuestos y recurrentes.</p><div class="toolbar"><select id="newCatType" style="max-width:150px"><option value="expense">Gasto</option><option value="income">Ingreso</option></select><input id="newCatName" placeholder="Nueva categoría" style="max-width:230px"><button id="addCat">＋ Agregar</button></div><h3>Categorías de gasto</h3><div id="catRowsExpense"></div><h3 style="margin-top:14px">Categorías de ingreso</h3><div id="catRowsIncome"></div></div>
+<div class="notice">Consejo: guarda una copia JSON antes de cambiar de teléfono, borrar los datos del navegador o reinstalar el navegador.</div>
+</section>
+<footer>Control de gastos · Aplicación local para organizar tus finanzas.</footer>
+</div>
+
+<!-- Modal movimiento -->
+<div class="modal" id="txModal"><div class="modalbox"><div class="modalhead"><h2 id="txModalTitle">Nuevo movimiento</h2><button class="close" id="txClose">✕</button></div><form id="txForm">
+<input type="hidden" id="txId">
+<input type="hidden" id="txRecurringId">
+<div id="recPicker" style="margin-bottom:12px"></div>
+<div class="formgrid">
+<div class="field full" id="recAdvanceWrap" style="display:none">
+  <label style="display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer;margin:0;color:var(--ink)">
+    <input type="checkbox" id="txAdvanceRec" checked style="width:auto;margin:0">
+    Avanzar próxima fecha del recurrente al guardar
+  </label>
+</div>
+<div class="field"><label>Tipo *</label><select id="txType"><option value="expense">Gasto</option><option value="income">Ingreso</option></select></div><div class="field"><label>Importe *</label><input id="txAmount" type="text" inputmode="decimal" required placeholder="0.00"><div class="inline-note">Acepta operaciones: 25+10</div></div>
+<div class="field"><label>Fecha *</label><input id="txDate" type="date" required></div><div class="field"><label>Categoría *</label><select id="txCategory"></select></div>
+<div class="field full"><label>Descripción *</label><input id="txDescription" maxlength="100" required placeholder="Ej. Supermercado"></div>
+<div class="field"><label>Cuenta</label><select id="txAccount"></select><div class="inline-note" id="txPreview"></div></div><div class="field"><label>Método de pago</label><select id="txMethod"><option>Efectivo</option><option>Tarjeta de débito</option><option>Tarjeta de crédito</option><option>Transferencia</option><option>Depósito</option><option>Otro</option></select></div>
+<div class="field full"><label>Notas (opcional)</label><textarea id="txNotes" rows="2"></textarea></div></div>
+<div class="toolbar" style="justify-content:flex-end;margin:5px 0 0"><button type="button" class="outline" id="txCancel">Cancelar</button><button type="submit">Guardar movimiento</button></div></form></div></div>
+
+<!-- Modal genérico de edición -->
+<div class="modal" id="formModal"><div class="modalbox"><div class="modalhead"><h2 id="formTitle">Editar</h2><button class="close" id="formClose">✕</button></div><form id="formBody"></form></div></div>
+
+<script>
+const $=id=>document.getElementById(id),KEY="control_gastos_complete_v2";
+const DEF_CATS={expense:["Alimentación","Transporte","Vivienda","Servicios","Salud","Educación","Entretenimiento","Compras","Deudas","Mascotas","Ropa","Impuestos","Otros gastos"],income:["Salario","Negocio","Freelance","Inversiones","Regalos","Ventas","Otros ingresos"]};
+const DEFAULTS={transactions:[],budgets:[],accounts:[],goals:[],recurring:[],debts:[],currency:"GTQ",profile:"",cats:{expense:[...DEF_CATS.expense],income:[...DEF_CATS.income]},ui:{navOrder:[],gridOrder:{}}};
+let db=load();
+
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function today(){let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+function load(){
+  try{
+    let x=JSON.parse(localStorage.getItem(KEY));
+    if(x&&Array.isArray(x.transactions)){
+      let d=Object.assign(JSON.parse(JSON.stringify(DEFAULTS)),x);
+      if(!d.cats||!Array.isArray(d.cats.expense)||!Array.isArray(d.cats.income))d.cats=JSON.parse(JSON.stringify(DEF_CATS));
+      if(!d.ui||typeof d.ui!=="object")d.ui={navOrder:[],gridOrder:{}};
+      if(!d.ui.gridOrder)d.ui.gridOrder={};
+      if(!Array.isArray(d.ui.navOrder))d.ui.navOrder=[];
+      ["transactions","budgets","accounts","goals","recurring","debts"].forEach(k=>{(d[k]||[]).forEach(it=>{if(!it.id)it.id=id()})});
+      d.transactions.forEach(t=>{if(!t.account)t.account=""});
+      return d;
+    }
+  }catch(e){}
+  return JSON.parse(JSON.stringify(DEFAULTS));
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){alert("No se pudo guardar: almacenamiento lleno.")}}
+
+/* ===== AUTO CÁLCULO ===== */
+function evalNum(v){
+  let s=String(v??"").trim().replace(",",".");
+  if(!s)return 0;
+  if(/^[-+*/()0-9.\s]+$/.test(s)){
+    try{let r=Function('"use strict";return ('+s+')')();if(typeof r==="number"&&isFinite(r))return r}catch(e){}
+  }
+  let n=parseFloat(s);
+  return isFinite(n)?n:0;
+}
+function fmt(n){try{return new Intl.NumberFormat("es-GT",{style:"currency",currency:db.currency||"GTQ"}).format(Number(n)||0)}catch(e){return (Number(n)||0).toFixed(2)}}
+function sum(a,type){return a.filter(x=>x.type===type).reduce((s,x)=>s+Number(x.amount),0)}
+function mk(d){return (d||"").slice(0,7)}
+function period(a,p){let d=new Date(),m=today().slice(0,7),prev=new Date(d.getFullYear(),d.getMonth()-1,1),pm=`${prev.getFullYear()}-${String(prev.getMonth()+1).padStart(2,"0")}`;return a.filter(x=>p==="all"?true:p==="year"?x.date?.startsWith(String(d.getFullYear())):p==="last"?mk(x.date)===pm:mk(x.date)===m)}
+function accountBalance(aid){let a=db.accounts.find(x=>x.id===aid);if(!a)return 0;let r=db.transactions.filter(t=>t.account===aid);return Number(a.opening||0)+sum(r,"income")-sum(r,"expense")}
+
+/* ===== SELECTS ===== */
+function fillSelects(){
+  const opt=t=>db.cats[t].map(x=>`<option>${esc(x)}</option>`).join("");
+  const curType=$("txType").value||"expense";
+  $("txCategory").innerHTML=opt(curType);
+  $("budgetCat").innerHTML=opt("expense");
+  $("recCat").innerHTML=opt($("recType").value||"expense");
+}
+function accountsOptions(selected=""){
+  $("txAccount").innerHTML='<option value="">Sin asignar</option>'+db.accounts.map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join("");
+  $("txAccount").value=selected;
+}
+
+/* ===== NAVEGACIÓN ===== */
+function go(page){
+  document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===page));
+  document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===page));
+  render();
+}
+$("nav").addEventListener("click",e=>{const b=e.target.closest("button[data-page]");if(b)go(b.dataset.page)});
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+
+/* ===== DRAG & DROP UNIVERSAL ===== */
+function makeSortable(container,itemSel,onReorder,opts){
+  if(!container)return;opts=opts||{};
+  const horizontal=!!opts.horizontal;
+  container.addEventListener("pointerdown",e=>{
+    if(e.button&&e.button!==0)return;
+    const handle=e.target.closest(".drag-handle");
+    if(!handle)return;
+    const item=handle.closest(itemSel);
+    if(!item||!container.contains(item))return;
+    e.preventDefault();
+    const pid=e.pointerId;let dragging=false;
+    const sx=e.clientX,sy=e.clientY;
+    try{handle.setPointerCapture(pid)}catch(_){}
+    const move=ev=>{
+      if(ev.pointerId!==pid)return;
+      if(!dragging){
+        if(Math.abs(ev.clientX-sx)<4&&Math.abs(ev.clientY-sy)<4)return;
+        dragging=true;item.classList.add("dragging");
+      }
+      ev.preventDefault();
+      const items=[...container.querySelectorAll(itemSel)].filter(x=>x!==item);
+      const pos=horizontal?ev.clientX:ev.clientY;
+      let placed=false;
+      for(const other of items){
+        const r=other.getBoundingClientRect();
+        const mid=horizontal?r.left+r.width/2:r.top+r.height/2;
+        if(pos<mid){if(item.nextElementSibling!==other)container.insertBefore(item,other);placed=true;break}
+      }
+      if(!placed&&container.lastElementChild!==item)container.appendChild(item);
+    };
+    const up=ev=>{
+      if(ev.pointerId!==pid)return;
+      handle.removeEventListener("pointermove",move);
+      handle.removeEventListener("pointerup",up);
+      handle.removeEventListener("pointercancel",up);
+      try{handle.releasePointerCapture(pid)}catch(_){}
+      if(dragging){
+        item.classList.remove("dragging");
+        onReorder([...container.querySelectorAll(itemSel)].map(x=>x.dataset.id));
+      }
+    };
+    handle.addEventListener("pointermove",move);
+    handle.addEventListener("pointerup",up);
+    handle.addEventListener("pointercancel",up);
+  });
+}
+function reorderArr(arr,ids){
+  const map=new Map(arr.map(x=>[x.id,x]));
+  const out=ids.map(i=>map.get(i)).filter(Boolean);
+  arr.forEach(x=>{if(!out.includes(x))out.push(x)});
+  return out;
+}
+function applyNavOrder(){
+  const nav=$("nav"),order=db.ui.navOrder||[];
+  if(!order.length)return;
+  const map=new Map([...nav.children].map(c=>[c.dataset.id,c]));
+  order.forEach(i=>{const el=map.get(i);if(el)nav.appendChild(el)});
+}
+function applyGridOrder(){
+  Object.entries(db.ui.gridOrder||{}).forEach(([gid,ids])=>{
+    const g=document.querySelector(`[data-grid="${gid}"]`);
+    if(!g||!Array.isArray(ids))return;
+    const map=new Map([...g.children].map(c=>[c.dataset.id,c]));
+    ids.forEach(i=>{const el=map.get(i);if(el)g.appendChild(el)});
+  });
+}
+function wireSortables(){
+  makeSortable($("nav"),"button",ids=>{db.ui.navOrder=ids;save()},{horizontal:true});
+  document.querySelectorAll("[data-grid]").forEach(g=>{
+    makeSortable(g,".card",ids=>{
+      db.ui.gridOrder[g.dataset.grid]=ids;save();
+    });
+  });
+  makeSortable($("accountRows"),"[data-id]",ids=>{db.accounts=reorderArr(db.accounts,ids);save();render()});
+  makeSortable($("budgetRows"),"[data-id]",ids=>{db.budgets=reorderArr(db.budgets,ids);save();render()});
+  makeSortable($("goalRows"),"[data-id]",ids=>{db.goals=reorderArr(db.goals,ids);save();render()});
+  makeSortable($("recRows"),"[data-id]",ids=>{db.recurring=reorderArr(db.recurring,ids);save();render()});
+  makeSortable($("debtRows"),"[data-id]",ids=>{db.debts=reorderArr(db.debts,ids);save();render()});
+  makeSortable($("catRowsExpense"),".catrow",ids=>{
+    db.cats.expense=ids.map(i=>i.replace(/^exp:/,""));save();fillSelects();render();
+  });
+  makeSortable($("catRowsIncome"),".catrow",ids=>{
+    db.cats.income=ids.map(i=>i.replace(/^inc:/,""));save();fillSelects();render();
+  });
+}
+
+/* ===== MODAL GENÉRICO ===== */
+let formSubmit=null;
+function openForm(cfg){
+  $("formTitle").textContent=cfg.title;
+  const fields=cfg.fields||[];
+  const html=fields.map(f=>{
+    const v=cfg.values?.[f.key]??f.value??"";
+    let inp;
+    if(f.type==="select"){
+      inp=`<select data-k="${esc(f.key)}">${f.options.map(o=>{
+        const val=o.value??o,lab=o.label??o;
+        return `<option value="${esc(val)}" ${String(val)===String(v)?"selected":""}>${esc(lab)}</option>`;
+      }).join("")}</select>`;
+    }else if(f.type==="textarea"){
+      inp=`<textarea data-k="${esc(f.key)}" rows="2">${esc(v)}</textarea>`;
+    }else if(f.type==="amount"){
+      inp=`<input data-k="${esc(f.key)}" type="text" inputmode="decimal" value="${esc(v)}" placeholder="${esc(f.placeholder||"0.00")}">`;
+    }else{
+      inp=`<input data-k="${esc(f.key)}" type="${f.type||"text"}" value="${esc(v)}" placeholder="${esc(f.placeholder||"")}">`;
+    }
+    return `<div class="field ${f.full?"full":""}"><label>${esc(f.label)}</label>${inp}${f.hint?`<div class="inline-note">${f.hint}</div>`:""}</div>`;
+  }).join("");
+  $("formBody").innerHTML=`<div class="formgrid">${html}</div><div class="toolbar" style="justify-content:flex-end;margin:8px 0 0"><button type="button" class="outline" id="formCancel">Cancelar</button><button type="submit">${esc(cfg.submitLabel||"Guardar")}</button></div>`;
+  formSubmit=cfg.onSubmit;
+  $("formBody").onsubmit=e=>{
+    e.preventDefault();
+    const out={};
+    $("formBody").querySelectorAll("[data-k]").forEach(el=>{out[el.dataset.k]=el.value});
+    if(formSubmit&&formSubmit(out)!==false)closeForm();
+  };
+  $("formCancel").onclick=closeForm;
+  $("formModal").classList.add("open");
+}
+function closeForm(){$("formModal").classList.remove("open")}
+$("formClose").onclick=closeForm;
+$("formModal").onclick=e=>{if(e.target===$("formModal"))closeForm()};
+
+/* ===== MOVIMIENTOS ===== */
+function modal(t){
+  $("txForm").reset();
+  $("txId").value=t?.id||"";
+  $("txRecurringId").value="";
+  $("recAdvanceWrap").style.display="none";
+  $("txType").value=t?.type||"expense";
+  $("txCategory").innerHTML=db.cats[$("txType").value].map(x=>`<option>${esc(x)}</option>`).join("");
+  $("txAmount").value=t?.amount??"";
+  $("txDate").value=t?.date||today();
+  $("txDescription").value=t?.description||"";
+  $("txMethod").value=t?.method||"Efectivo";
+  $("txNotes").value=t?.notes||"";
+  $("txCategory").value=t?.category||db.cats[$("txType").value][0];
+  accountsOptions(t?.account||"");
+  $("txModalTitle").textContent=t?"Editar movimiento":"Nuevo movimiento";
+  if(t){
+    $("recPicker").innerHTML="";
+    $("recPicker").style.display="none";
+  }else{
+    $("recPicker").style.display="";
+    renderRecPicker();
+  }
+  txPreview();
+  $("txModal").classList.add("open");
+}
+function closeModal(){$("txModal").classList.remove("open")}
+$("newTxTop").onclick=$("newTx").onclick=()=>modal();
+$("txClose").onclick=$("txCancel").onclick=closeModal;
+$("txModal").onclick=e=>{if(e.target===$("txModal"))closeModal()};
+$("txType").onchange=()=>{$("txCategory").innerHTML=db.cats[$("txType").value].map(x=>`<option>${esc(x)}</option>`).join("");txPreview()};
+function txPreview(){
+  const acc=$("txAccount").value,amt=evalNum($("txAmount").value),type=$("txType").value;
+  if(!acc){$("txPreview").textContent="";return}
+  const a=db.accounts.find(x=>x.id===acc);if(!a){$("txPreview").textContent="";return}
+  const cur=accountBalance(acc),after=cur+(type==="income"?amt:-amt);
+  $("txPreview").textContent=`Saldo de «${a.name}»: ${fmt(cur)} → ${fmt(after)}`;
+}
+["txAmount","txAccount"].forEach(x=>$(x).addEventListener("input",txPreview));
+$("txAccount").addEventListener("change",txPreview);
+
+/* ===== NUEVO: picker de recurrentes en el modal ===== */
+function renderRecPicker(){
+  const box=$("recPicker");
+  if(!db.recurring.length){
+    box.innerHTML='<label>Usar recurrente</label><div class="inline-note">Aún no tienes recurrentes. Créalos en la pestaña <b>Recurrentes</b> para reutilizarlos aquí con un toque.</div>';
+    return;
+  }
+  box.innerHTML=`<label>Usar un recurrente (opcional · toca para rellenar)</label>
+    <div class="chipbar">${db.recurring.map(r=>`<button type="button" class="chip" data-rid="${esc(r.id)}" onclick="pickRecurring('${r.id}',this)" title="${esc(r.name)} · ${r.type==="income"?"Ingreso":"Gasto"} · ${esc(r.freq)} · ${fmt(r.amount)} · Próx: ${esc(r.date)}">${esc(r.name)} · ${fmt(r.amount)}</button>`).join("")}</div>
+    <div class="recinfo" id="recInfo"></div>`;
+}
+function pickRecurring(rid,btn){
+  const r=db.recurring.find(x=>x.id===rid);if(!r)return;
+  $("txId").value="";
+  $("txRecurringId").value=r.id;
+  $("txType").value=r.type;
+  $("txCategory").innerHTML=db.cats[r.type].map(x=>`<option>${esc(x)}</option>`).join("");
+  if(db.cats[r.type].includes(r.category))$("txCategory").value=r.category;
+  $("txAmount").value=r.amount;
+  $("txDescription").value=r.name;
+  $("txDate").value=today();
+  $("recAdvanceWrap").style.display="";
+  $("txAdvanceRec").checked=true;
+  document.querySelectorAll("#recPicker .chip").forEach(c=>c.classList.remove("active"));
+  if(btn)btn.classList.add("active");
+  const info=$("recInfo");
+  if(info)info.innerHTML=`<span>Rellenado desde <b>${esc(r.name)}</b> · ${r.type==="income"?"Ingreso":"Gasto"} · ${esc(r.freq)} · Próx: ${esc(r.date)}.</span> <button type="button" class="small outline" onclick="clearRecPick()">Quitar</button>`;
+  txPreview();
+}
+function clearRecPick(){
+  $("txRecurringId").value="";
+  $("recAdvanceWrap").style.display="none";
+  document.querySelectorAll("#recPicker .chip").forEach(c=>c.classList.remove("active"));
+  const info=$("recInfo");if(info)info.textContent="";
+}
+
+$("txForm").onsubmit=e=>{
+  e.preventDefault();
+  const a=evalNum($("txAmount").value);
+  if(!(a>0))return alert("Ingresa un importe válido.");
+  if(!$("txDate").value)return alert("Selecciona una fecha.");
+  const wasEditing=!!$("txId").value;
+  const tx={id:$("txId").value||id(),type:$("txType").value,amount:a,date:$("txDate").value,category:$("txCategory").value,description:$("txDescription").value.trim(),account:$("txAccount").value,method:$("txMethod").value,notes:$("txNotes").value.trim()};
+  const i=db.transactions.findIndex(x=>x.id===tx.id);
+  if(i>=0)db.transactions[i]=tx;else db.transactions.push(tx);
+  const rid=$("txRecurringId").value;
+  if(rid && !wasEditing && $("txAdvanceRec").checked){
+    const r=db.recurring.find(x=>x.id===rid);
+    if(r){r.date=nextDate(r)}
+  }
+  save();closeModal();render();
+};
+function editTx(x){const t=db.transactions.find(y=>y.id===x);if(t)modal(t)}
+function delTx(x){if(confirm("¿Eliminar este movimiento?")){db.transactions=db.transactions.filter(t=>t.id!==x);save();render()}}
+
+function categoryTotals(a){
+  let o={};a.filter(t=>t.type==="expense").forEach(t=>o[t.category]=(o[t.category]||0)+Number(t.amount));
+  return Object.entries(o).sort((a,b)=>b[1]-a[1]);
+}
+
+/* ===== GRÁFICOS ===== */
+function draw(idCanvas,source){
+  const cv=$(idCanvas),ctx=cv.getContext("2d"),w=cv.width,h=cv.height;
+  ctx.clearRect(0,0,w,h);
+  const now=new Date(),months=[];
+  for(let i=5;i>=0;i--){let d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`)}
+  const data=months.map(m=>{let a=source.filter(t=>mk(t.date)===m);return{in:sum(a,"income"),out:sum(a,"expense")}});
+  const max=Math.max(1,...data.flatMap(x=>[x.in,x.out]))*1.18;
+  ctx.font="12px system-ui";ctx.strokeStyle="#e9edf4";ctx.fillStyle="#7a8498";
+  for(let i=0;i<4;i++){let y=15+i*(h-48)/3;ctx.beginPath();ctx.moveTo(32,y);ctx.lineTo(w-8,y);ctx.stroke()}
+  const step=(w-48)/6;
+  data.forEach((v,i)=>{
+    const x=37+i*step,base=h-27,bw=Math.min(22,step*.25),hi=v.in/max*(h-58),ho=v.out/max*(h-58);
+    ctx.fillStyle="#7475e8";ctx.fillRect(x,base-hi,bw,hi);
+    ctx.fillStyle="#e36b7b";ctx.fillRect(x+bw+4,base-ho,bw,ho);
+    ctx.textAlign="center";ctx.fillStyle="#7a8498";ctx.fillText(months[i].slice(5),x+bw+2,h-8);
+  });
+}
+function bars(target,a){
+  const x=categoryTotals(a),max=x[0]?.[1]||1;
+  $(target).innerHTML=x.length?x.slice(0,8).map(([c,v])=>`<div class="baritem"><span>${esc(c)}</span><div class="bartrack"><span style="width:${v/max*100}%"></span></div><b class="right">${fmt(v)}</b></div>`).join(""):'<div class="empty">Aún no hay gastos registrados.</div>';
+}
+
+/* ===== RESUMEN ===== */
+function renderDash(){
+  const a=period(db.transactions,$("dashPeriod").value),inc=sum(a,"income"),out=sum(a,"expense"),bal=inc-out;
+  $("sIncome").textContent=fmt(inc);
+  $("sExpense").textContent=fmt(out);
+  $("sBalance").textContent=fmt(bal);
+  $("sBalance").className="stat-value "+(bal>=0?"positive":"negative");
+  $("sSaving").textContent=(inc?(bal/inc*100):0).toFixed(1)+"%";
+  $("dashCount").textContent=a.length+" movimientos";
+  bars("dashCategories",a);
+  draw("flowChart",db.transactions);
+
+  const r=[...db.transactions].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
+  $("recentRows").innerHTML=r.length?r.map(t=>`<tr><td><b>${esc(t.description)}</b><div class="muted">${esc(t.date)}</div></td><td>${esc(t.category)}</td><td class="amount ${t.type==="income"?"positive":"negative"}">${t.type==="income"?"+":"−"}${fmt(t.amount)}</td></tr>`).join(""):'<tr><td colspan="3" class="empty">Registra tu primer movimiento.</td></tr>';
+
+  const m=today().slice(0,7),spent=categoryTotals(db.transactions.filter(t=>mk(t.date)===m));
+  $("dashBudget").innerHTML=db.budgets.length?db.budgets.map(b=>{
+    const v=spent.find(x=>x[0]===b.category)?.[1]||0,p=b.limit?v/b.limit*100:0;
+    return `<div class="budget"><div class="budgethead"><b>${esc(b.category)}</b><span>${fmt(v)} / ${fmt(b.limit)}</span></div><div class="progress"><span style="width:${Math.min(100,p)}%;background:${p>=100?"#d64c60":p>=80?"#bd7b19":"#5658d9"}"></span></div></div>`;
+  }).join(""):'<div class="empty">No has creado presupuestos.</div>';
+
+  const soon=[...db.recurring].filter(x=>x.date).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,4);
+  $("upcoming").innerHTML=soon.length?soon.map(x=>`<div class="budgethead" style="margin:9px 0"><span>${esc(x.name)} <span class="muted">· ${esc(x.date)}</span></span><b>${fmt(x.amount)}</b></div>`).join(""):'<div class="muted">No hay pagos programados.</div>';
+}
+
+/* ===== MOVIMIENTOS (lista) ===== */
+function renderTx(){
+  const q=$("txSearch").value.toLowerCase(),type=$("txTypeFilter").value,mo=$("txMonthFilter").value,cat=$("txCatFilter").value,acc=$("txAccountFilter").value;
+  const months=[...new Set(db.transactions.map(t=>mk(t.date)))].sort().reverse(),old=mo;
+  $("txMonthFilter").innerHTML='<option value="all">Todos los meses</option>'+months.map(m=>`<option>${m}</option>`).join("");
+  $("txMonthFilter").value=months.includes(old)?old:"all";
+  const catsAll=[...db.cats.expense,...db.cats.income];
+  $("txCatFilter").innerHTML='<option value="all">Todas las categorías</option>'+catsAll.map(c=>`<option>${esc(c)}</option>`).join("");
+  $("txCatFilter").value=catsAll.includes(cat)?cat:"all";
+  $("txAccountFilter").innerHTML='<option value="all">Todas las cuentas</option>'+db.accounts.map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join("");
+  $("txAccountFilter").value=db.accounts.some(a=>a.id===acc)?acc:"all";
+  const a=db.transactions.filter(t=>(type==="all"||t.type===type)&&(mo==="all"||mk(t.date)===mo)&&(cat==="all"||t.category===cat)&&(acc==="all"||t.account===acc)&&`${t.description} ${t.category} ${t.notes||""}`.toLowerCase().includes(q)).sort((a,b)=>b.date.localeCompare(a.date));
+  $("txRows").innerHTML=a.length?a.map(t=>`<tr><td>${esc(t.date)}</td><td><b>${esc(t.description)}</b><div class="muted">${esc(t.method||"")}</div></td><td><span class="pill ${t.type}">${t.type==="income"?"Ingreso":"Gasto"}</span></td><td>${esc(t.category)}</td><td>${esc(db.accounts.find(x=>x.id===t.account)?.name||"—")}</td><td class="amount ${t.type==="income"?"positive":"negative"}">${t.type==="income"?"+":"−"}${fmt(t.amount)}</td><td class="actions"><button class="small secondary" onclick="editTx('${t.id}')">Editar</button> <button class="small danger" onclick="delTx('${t.id}')">✕</button></td></tr>`).join(""):'<tr><td colspan="7" class="empty">No hay movimientos que coincidan.</td></tr>';
+  $("txFoot").textContent=`${a.length} movimientos · Balance mostrado: ${fmt(sum(a,"income")-sum(a,"expense"))}`;
+}
+["txSearch","txTypeFilter","txMonthFilter","txCatFilter","txAccountFilter"].forEach(x=>$(x).addEventListener("input",renderTx));
+
+/* ===== PRESUPUESTOS ===== */
+function budgetSpent(cat){return categoryTotals(db.transactions.filter(t=>mk(t.date)===today().slice(0,7))).find(x=>x[0]===cat)?.[1]||0}
+function renderBudgets(){
+  $("budgetRows").innerHTML=db.budgets.length?db.budgets.map(b=>{
+    const v=budgetSpent(b.category),p=b.limit?v/b.limit*100:0;
+    const color=p>=100?"#d64c60":p>=80?"#bd7b19":"#5658d9";
+    return `<div class="budget" data-id="${esc(b.id)}">
+      <div class="budgethead"><span><span class="drag-handle" title="Arrastrar para mover">⋮⋮</span> <b>${esc(b.category)}</b></span>
+      <span>${fmt(v)} / ${fmt(b.limit)} · ${p.toFixed(0)}%</span></div>
+      <div class="progress"><span style="width:${Math.min(100,p)}%;background:${color}"></span></div>
+      <div class="inline-note">${p>=100?"Presupuesto superado":`Disponible: ${fmt(Math.max(0,b.limit-v))}`}</div>
+      <div class="toolbar" style="margin-top:6px"><button class="small secondary" onclick="editBudget('${b.id}')">Editar límite</button><button class="small danger" onclick="removeBudget('${b.id}')">Eliminar</button></div>
+    </div>`;
+  }).join(""):'<div class="empty">No hay presupuestos.</div>';
+}
+function editBudget(bid){
+  const b=db.budgets.find(x=>x.id===bid);if(!b)return;
+  openForm({
+    title:"Editar presupuesto",
+    values:{category:b.category,limit:b.limit},
+    fields:[
+      {key:"category",label:"Categoría",type:"select",options:db.cats.expense,full:true},
+      {key:"limit",label:"Límite mensual",type:"amount",hint:"Gastado este mes: "+fmt(budgetSpent(b.category))}
+    ],
+    onSubmit:v=>{
+      const lim=evalNum(v.limit);
+      if(!(lim>0)){alert("Ingresa un límite válido.");return false}
+      b.category=v.category;b.limit=lim;save();render();
+    }
+  });
+}
+function removeBudget(bid){if(confirm("¿Eliminar este presupuesto?")){db.budgets=db.budgets.filter(x=>x.id!==bid);save();render()}}
+$("saveBudget").onclick=()=>{
+  const c=$("budgetCat").value,n=evalNum($("budgetAmount").value);
+  if(!(n>0))return alert("Ingresa un límite válido.");
+  let b=db.budgets.find(x=>x.category===c);
+  if(b)b.limit=n;else db.budgets.push({id:id(),category:c,limit:n});
+  $("budgetAmount").value="";save();render();
+};
+
+/* ===== CUENTAS ===== */
+function renderAccounts(){
+  $("accountRows").innerHTML=db.accounts.length?db.accounts.map(a=>{
+    const rel=db.transactions.filter(t=>t.account===a.id),bal=accountBalance(a.id);
+    return `<div class="row" data-id="${esc(a.id)}">
+      <span class="drag-handle" title="Arrastrar para mover">⋮⋮</span>
+      <div class="row-main"><b>${esc(a.name)}</b><div class="muted">${esc(a.type)} · Inicial: ${fmt(a.opening)} · ${rel.length} movimiento(s)</div></div>
+      <div class="row-side"><b class="${bal>=0?"positive":"negative"}">${fmt(bal)}</b>
+        <div class="row-actions"><button class="small secondary" onclick="editAccount('${a.id}')">Editar</button><button class="small danger" onclick="removeAccount('${a.id}')">✕</button></div>
+      </div></div>`;
+  }).join(""):'<div class="empty">Agrega tu primera cuenta.</div>';
+}
+function editAccount(aid){
+  const a=db.accounts.find(x=>x.id===aid);if(!a)return;
+  openForm({
+    title:"Editar cuenta",
+    values:{name:a.name,type:a.type,opening:a.opening},
+    fields:[
+      {key:"name",label:"Nombre",full:true},
+      {key:"type",label:"Tipo",type:"select",options:["Efectivo","Cuenta bancaria","Tarjeta de débito","Tarjeta de crédito","Billetera digital","Ahorros","Otro"]},
+      {key:"opening",label:"Saldo inicial",type:"amount",hint:"Saldo actual calculado: "+fmt(accountBalance(a.id))}
+    ],
+    onSubmit:v=>{
+      const n=v.name.trim();if(!n){alert("Escribe un nombre.");return false}
+      if(db.accounts.some(x=>x.id!==a.id&&x.name.toLowerCase()===n.toLowerCase())){alert("Ya existe una cuenta con ese nombre.");return false}
+      a.name=n;a.type=v.type;a.opening=evalNum(v.opening);save();render();
+    }
+  });
+}
+$("addAccount").onclick=()=>{
+  const n=$("accountName").value.trim();if(!n)return alert("Escribe un nombre.");
+  if(db.accounts.some(a=>a.name.toLowerCase()===n.toLowerCase()))return alert("Ya existe una cuenta con ese nombre.");
+  db.accounts.push({id:id(),name:n,type:$("accountType").value,opening:evalNum($("accountOpening").value)});
+  $("accountName").value=$("accountOpening").value="";save();render();
+};
+function removeAccount(aid){
+  const a=db.accounts.find(x=>x.id===aid);if(!a)return;
+  if(confirm("Eliminar cuenta. Los movimientos asociados quedarán sin cuenta. ¿Continuar?")){
+    db.transactions.forEach(t=>{if(t.account===aid)t.account=""});
+    db.accounts=db.accounts.filter(x=>x.id!==aid);save();render();
+  }
+}
+
+/* ===== METAS ===== */
+function goalStats(g){
+  const p=g.target?g.saved/g.target*100:0,left=Math.max(0,g.target-g.saved);
+  let extra="";
+  if(g.date){
+    const days=Math.ceil((new Date(g.date+"T12:00:00")-new Date())/86400000);
+    if(days>0){const months=Math.max(1,Math.ceil(days/30));extra=` · Ahorra ${fmt(left/months)}/mes`}
+    else extra=" · Fecha vencida";
+  }
+  return{p,left,extra};
+}
+function renderGoals(){
+  $("goalRows").innerHTML=db.goals.length?db.goals.map(g=>{
+    const s=goalStats(g);
+    return `<div class="budget" data-id="${esc(g.id)}">
+      <div class="budgethead"><span><span class="drag-handle" title="Arrastrar para mover">⋮⋮</span> <b>${esc(g.name)}</b></span><b>${fmt(g.saved)} / ${fmt(g.target)}</b></div>
+      <div class="progress"><span style="width:${Math.min(100,s.p)}%"></span></div>
+      <div class="budgethead"><span>${s.p.toFixed(1)}% completado${g.date?" · Meta: "+esc(g.date):""}${s.extra}</span><span>Faltan ${fmt(s.left)}</span></div>
+      <div class="toolbar" style="margin-top:7px"><button class="small secondary" onclick="updateGoal('${g.id}')">Actualizar ahorro</button><button class="small secondary" onclick="editGoal('${g.id}')">Editar</button><button class="small danger" onclick="removeGoal('${g.id}')">Eliminar</button></div>
+    </div>`;
+  }).join(""):'<div class="empty">Todavía no tienes metas de ahorro.</div>';
+}
+$("addGoal").onclick=()=>{
+  const name=$("goalName").value.trim(),target=evalNum($("goalTarget").value),saved=evalNum($("goalSaved").value);
+  if(!name||target<=0)return alert("Completa el nombre y el objetivo.");
+  db.goals.push({id:id(),name,target,saved,date:$("goalDate").value});
+  $("goalName").value=$("goalTarget").value=$("goalSaved").value=$("goalDate").value="";
+  $("goalPreview").textContent="";save();render();
+};
+function editGoal(gid){
+  const g=db.goals.find(x=>x.id===gid);if(!g)return;
+  openForm({
+    title:"Editar meta",
+    values:{name:g.name,target:g.target,saved:g.saved,date:g.date},
+    fields:[
+      {key:"name",label:"Nombre",full:true},
+      {key:"target",label:"Objetivo",type:"amount"},
+      {key:"saved",label:"Ahorrado",type:"amount"},
+      {key:"date",label:"Fecha objetivo",type:"date",full:true}
+    ],
+    onSubmit:v=>{
+      const t=evalNum(v.target),s=evalNum(v.saved);
+      if(!v.name.trim()||t<=0){alert("Revisa los datos.");return false}
+      g.name=v.name.trim();g.target=t;g.saved=s;g.date=v.date;save();render();
+    }
+  });
+}
+function updateGoal(gid){
+  const g=db.goals.find(x=>x.id===gid);if(!g)return;
+  const n=prompt("Nuevo total ahorrado:",g.saved);
+  if(n!==null){const v=evalNum(n);if(v>=0){g.saved=v;save();render()}}
+}
+function removeGoal(gid){if(confirm("¿Eliminar esta meta?")){db.goals=db.goals.filter(x=>x.id!==gid);save();render()}}
+function goalPreview(){
+  const t=evalNum($("goalTarget").value),s=evalNum($("goalSaved").value),d=$("goalDate").value;
+  if(t<=0){$("goalPreview").textContent="";return}
+  const p=Math.min(100,s/t*100),left=Math.max(0,t-s);
+  let txt=`Progreso: ${p.toFixed(1)}% · Faltan ${fmt(left)}`;
+  if(d){const days=Math.ceil((new Date(d+"T12:00:00")-new Date())/86400000);if(days>0){const mo=Math.max(1,Math.ceil(days/30));txt+=` · ${fmt(left/mo)}/mes`}}
+  $("goalPreview").textContent=txt;
+}
+["goalTarget","goalSaved","goalDate"].forEach(x=>$(x).addEventListener("input",goalPreview));
+
+/* ===== RECURRENTES ===== */
+function nextDate(r){
+  const d=new Date(r.date+"T12:00:00");
+  if(r.freq==="Semanal")d.setDate(d.getDate()+7);
+  else if(r.freq==="Quincenal")d.setDate(d.getDate()+15);
+  else if(r.freq==="Mensual")d.setMonth(d.getMonth()+1);
+  else d.setFullYear(d.getFullYear()+1);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+function renderRecurring(){
+  $("recRows").innerHTML=db.recurring.length?db.recurring.map(r=>{
+    const late=r.date&&r.date<today();
+    return `<div class="row" data-id="${esc(r.id)}">
+      <span class="drag-handle" title="Arrastrar para mover">⋮⋮</span>
+      <div class="row-main"><b>${esc(r.name)}</b>
+        <div class="muted">${r.type==="income"?"Ingreso":"Gasto"} · ${esc(r.freq)} · ${esc(r.date)} ${late?'<span class="pill warn">Vencido</span>':""}</div></div>
+      <div class="row-side"><b class="${r.type==="income"?"positive":"negative"}">${fmt(r.amount)}</b>
+        <div class="row-actions"><button class="small secondary" onclick="recordRecurring('${r.id}')">Registrar ahora</button><button class="small secondary" onclick="editRecurring('${r.id}')">Editar</button><button class="small danger" onclick="removeRecurring('${r.id}')">✕</button></div>
+      </div></div>`;
+  }).join(""):'<div class="empty">No hay movimientos recurrentes.</div>';
+}
+$("recType").onchange=()=>{$("recCat").innerHTML=db.cats[$("recType").value].map(x=>`<option>${esc(x)}</option>`).join("")};
+$("addRecurring").onclick=()=>{
+  const name=$("recName").value.trim(),amount=evalNum($("recAmount").value),date=$("recDate").value;
+  if(!name||amount<=0||!date)return alert("Completa los campos requeridos.");
+  db.recurring.push({id:id(),name,amount,date,type:$("recType").value,freq:$("recFreq").value,category:$("recCat").value});
+  $("recName").value=$("recAmount").value=$("recDate").value="";save();render();
+};
+function editRecurring(rid){
+  const r=db.recurring.find(x=>x.id===rid);if(!r)return;
+  openForm({
+    title:"Editar recurrente",
+    values:{name:r.name,type:r.type,amount:r.amount,freq:r.freq,date:r.date,category:r.category},
+    fields:[
+      {key:"name",label:"Descripción",full:true},
+      {key:"type",label:"Tipo",type:"select",options:[{value:"expense",label:"Gasto"},{value:"income",label:"Ingreso"}]},
+      {key:"amount",label:"Importe",type:"amount"},
+      {key:"freq",label:"Frecuencia",type:"select",options:["Semanal","Quincenal","Mensual","Anual"]},
+      {key:"date",label:"Próxima fecha",type:"date"},
+      {key:"category",label:"Categoría",type:"select",options:[...new Set([...db.cats.expense,...db.cats.income])],full:true}
+    ],
+    onSubmit:v=>{
+      const a=evalNum(v.amount);if(!v.name.trim()||a<=0||!v.date){alert("Revisa los datos.");return false}
+      r.name=v.name.trim();r.type=v.type;r.amount=a;r.freq=v.freq;r.date=v.date;r.category=v.category;save();render();
+    }
+  });
+}
+/* Registrar ahora abre el modal pre-rellenado para poder modificar antes de guardar */
+function recordRecurring(rid){
+  const r=db.recurring.find(x=>x.id===rid);if(!r)return;
+  modal();
+  const chip=document.querySelector(`#recPicker .chip[data-rid="${rid}"]`);
+  pickRecurring(rid,chip);
+}
+function removeRecurring(rid){if(confirm("¿Eliminar este recurrente?")){db.recurring=db.recurring.filter(x=>x.id!==rid);save();render()}}
+
+/* ===== DEUDAS ===== */
+function renderDebts(){
+  $("debtRows").innerHTML=db.debts.length?db.debts.map(d=>{
+    const p=d.total?(1-d.remaining/d.total)*100:0;
+    return `<div class="budget" data-id="${esc(d.id)}">
+      <div class="budgethead"><span><span class="drag-handle" title="Arrastrar para mover">⋮⋮</span> <b>${esc(d.name)}</b> <span class="pill ${d.type==="owe"?"expense":"income"}">${d.type==="owe"?"Yo debo":"Me deben"}</span></span><b>${fmt(d.remaining)}</b></div>
+      <div class="progress"><span style="width:${Math.min(100,Math.max(0,p))}%"></span></div>
+      <div class="budgethead"><span class="muted">Total ${fmt(d.total)} · ${p.toFixed(0)}% liquidado${d.date?" · Vence "+esc(d.date):""}</span><span class="muted">${d.remaining<=0?"Liquidada":""}</span></div>
+      <div class="toolbar" style="margin-top:7px"><button class="small secondary" onclick="payDebt('${d.id}')">Abonar</button><button class="small secondary" onclick="editDebt('${d.id}')">Editar</button><button class="small danger" onclick="removeDebt('${d.id}')">✕</button></div>
+    </div>`;
+  }).join(""):'<div class="empty">No hay deudas registradas.</div>';
+}
+$("addDebt").onclick=()=>{
+  const name=$("debtName").value.trim(),total=evalNum($("debtTotal").value);
+  const remRaw=$("debtRemaining").value.trim();
+  const remaining=remRaw===""?total:evalNum(remRaw);
+  if(!name||total<=0||remaining<0)return alert("Revisa los datos de la deuda.");
+  db.debts.push({id:id(),name,type:$("debtType").value,total,remaining,date:$("debtDate").value});
+  $("debtName").value=$("debtTotal").value=$("debtRemaining").value=$("debtDate").value="";save();render();
+};
+$("debtTotal").addEventListener("input",()=>{
+  if(!$("debtRemaining").value.trim())$("debtRemaining").placeholder=$("debtTotal").value;
+});
+function editDebt(did){
+  const d=db.debts.find(x=>x.id===did);if(!d)return;
+  openForm({
+    title:"Editar deuda",
+    values:{name:d.name,type:d.type,total:d.total,remaining:d.remaining,date:d.date},
+    fields:[
+      {key:"name",label:"Concepto",full:true},
+      {key:"type",label:"Tipo",type:"select",options:[{value:"owe",label:"Yo debo"},{value:"owed",label:"Me deben"}]},
+      {key:"total",label:"Monto total",type:"amount"},
+      {key:"remaining",label:"Saldo pendiente",type:"amount"},
+      {key:"date",label:"Fecha límite",type:"date",full:true}
+    ],
+    onSubmit:v=>{
+      const t=evalNum(v.total),r=evalNum(v.remaining);
+      if(!v.name.trim()||t<=0||r<0){alert("Revisa los datos.");return false}
+      d.name=v.name.trim();d.type=v.type;d.total=t;d.remaining=r;d.date=v.date;save();render();
+    }
+  });
+}
+function payDebt(did){
+  const d=db.debts.find(x=>x.id===did);if(!d)return;
+  openForm({
+    title:"Registrar abono · "+d.name,
+    submitLabel:"Registrar abono",
+    values:{amount:"",account:""},
+    fields:[
+      {key:"amount",label:"Monto del abono",type:"amount",full:true,hint:`Saldo pendiente actual: ${fmt(d.remaining)}`},
+      {key:"account",label:"Cuenta",type:"select",full:true,options:[{value:"",label:"Sin asignar"},...db.accounts.map(a=>({value:a.id,label:a.name}))]}
+    ],
+    onSubmit:v=>{
+      const a=evalNum(v.amount);
+      if(!(a>0)){alert("Ingresa un monto válido.");return false}
+      const nuevo=Math.max(0,d.remaining-a);
+      db.transactions.push({
+        id:id(),
+        type:d.type==="owe"?"expense":"income",
+        amount:a,
+        date:today(),
+        category:d.type==="owe"?(db.cats.expense.includes("Deudas")?"Deudas":"Otros gastos"):"Otros ingresos",
+        description:(d.type==="owe"?"Abono a ":"Cobro de ")+d.name,
+        account:v.account||"",
+        method:"Otro",
+        notes:"Generado desde deudas"
+      });
+      d.remaining=nuevo;save();render();
+      alert("Abono registrado. Nuevo saldo pendiente: "+fmt(nuevo));
+    }
+  });
+}
+function removeDebt(did){if(confirm("¿Eliminar este registro?")){db.debts=db.debts.filter(x=>x.id!==did);save();render()}}
+
+/* ===== INFORMES ===== */
+function renderReports(){
+  const a=period(db.transactions,$("reportPeriod").value),out=sum(a,"expense"),catsA=categoryTotals(a);
+  const days=new Set(a.filter(t=>t.type==="expense").map(t=>t.date)).size;
+  const max=a.filter(t=>t.type==="expense").sort((x,y)=>y.amount-x.amount)[0];
+  $("rAvg").textContent=fmt(days?out/days:0);
+  $("rMax").textContent=fmt(max?.amount||0);
+  $("rMaxName").textContent=max?.description||"Sin datos";
+  $("rCount").textContent=a.length;
+  $("rTop").textContent=catsA[0]?.[0]||"—";
+  $("rCats").innerHTML=catsA.length?catsA.map(([c,v])=>`<tr><td>${esc(c)}</td><td class="amount">${fmt(v)}</td><td class="amount">${out?(v/out*100).toFixed(1):0}%</td></tr>`).join(""):'<tr><td colspan="3" class="empty">Sin gastos en este periodo.</td></tr>';
+  draw("reportChart",db.transactions);
+}
+
+/* ===== CATEGORÍAS ===== */
+function renderCats(){
+  const build=(type)=>{
+    return db.cats[type].map(c=>{
+      const pre=type==="expense"?"exp:":"inc:";
+      const used=db.transactions.filter(t=>t.type===type&&t.category===c).length
+        +db.budgets.filter(b=>type==="expense"&&b.category===c).length
+        +db.recurring.filter(r=>r.type===type&&r.category===c).length;
+      return `<div class="catrow" data-id="${pre}${esc(c)}">
+        <span class="drag-handle" title="Arrastrar para mover">⋮⋮</span>
+        <div class="row-main"><b>${esc(c)}</b> <span class="muted">· ${used} uso(s)</span></div>
+        <div class="row-actions">
+          <button class="small secondary" onclick="editCategory('${type}',${JSON.stringify(c).replace(/"/g,"&quot;")})">Renombrar</button>
+          <button class="small danger" onclick="removeCategory('${type}',${JSON.stringify(c).replace(/"/g,"&quot;")})">✕</button>
+        </div></div>`;
+    }).join("")||'<div class="empty">Sin categorías.</div>';
+  };
+  $("catRowsExpense").innerHTML=build("expense");
+  $("catRowsIncome").innerHTML=build("income");
+}
+$("addCat").onclick=()=>{
+  const type=$("newCatType").value,name=$("newCatName").value.trim();
+  if(!name)return alert("Escribe un nombre.");
+  if(db.cats[type].some(c=>c.toLowerCase()===name.toLowerCase()))return alert("Esa categoría ya existe.");
+  db.cats[type].push(name);$("newCatName").value="";save();fillSelects();render();
+};
+function editCategory(type,name){
+  openForm({
+    title:"Renombrar categoría",
+    values:{name},
+    fields:[{key:"name",label:"Nombre",full:true}],
+    onSubmit:v=>{
+      const nn=v.name.trim();
+      if(!nn){alert("Escribe un nombre.");return false}
+      if(nn!==name&&db.cats[type].some(c=>c.toLowerCase()===nn.toLowerCase())){alert("Esa categoría ya existe.");return false}
+      db.transactions.forEach(t=>{if(t.type===type&&t.category===name)t.category=nn});
+      db.budgets.forEach(b=>{if(type==="expense"&&b.category===name)b.category=nn});
+      db.recurring.forEach(r=>{if(r.type===type&&r.category===name)r.category=nn});
+      db.cats[type]=db.cats[type].map(c=>c===name?nn:c);
+      save();fillSelects();render();
+    }
+  });
+}
+function removeCategory(type,name){
+  const used=db.transactions.filter(t=>t.type===type&&t.category===name).length
+    +db.budgets.filter(b=>type==="expense"&&b.category===name).length
+    +db.recurring.filter(r=>r.type===type&&r.category===name).length;
+  if(used)return alert("No se puede eliminar: la categoría está en uso en "+used+" registro(s).");
+  if(db.cats[type].length<=1)return alert("Debe quedar al menos una categoría.");
+  if(confirm("¿Eliminar la categoría «"+name+"»?")){db.cats[type]=db.cats[type].filter(c=>c!==name);save();fillSelects();render()}
+}
+
+/* ===== AJUSTES ===== */
+function renderSettings(){$("currency").value=db.currency||"GTQ";$("profile").value=db.profile||""}
+function renderBrand(){$("brand").textContent="▣ "+(db.profile||"Control de gastos")}
+$("savePrefs").onclick=()=>{db.currency=$("currency").value;db.profile=$("profile").value.trim();save();render();alert("Preferencias guardadas.")};
+
+function download(name,data,type){
+  const b=new Blob([data],{type}),u=URL.createObjectURL(b),a=document.createElement("a");
+  a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
+}
+function exportJSON(){download("respaldo_control_de_gastos_"+today()+".json",JSON.stringify(db,null,2),"application/json")}
+function exportCSV(){
+  const rows=[["Fecha","Tipo","Descripción","Categoría","Importe","Cuenta","Método","Notas"],
+    ...db.transactions.map(t=>[t.date,t.type,t.description,t.category,t.amount,db.accounts.find(a=>a.id===t.account)?.name||"",t.method,t.notes])];
+  const csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+  download("movimientos_control_de_gastos.csv",csv,"text/csv;charset=utf-8");
+}
+$("backupTop").onclick=$("jsonBtn").onclick=exportJSON;
+$("csvBtn").onclick=exportCSV;
+$("importFile").onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    const x=JSON.parse(await f.text());
+    if(!Array.isArray(x.transactions))throw Error();
+    if(confirm("Restaurar este respaldo reemplazará los datos actuales. ¿Continuar?")){
+      db=Object.assign(JSON.parse(JSON.stringify(DEFAULTS)),x);
+      if(!db.cats||!Array.isArray(db.cats.expense))db.cats=JSON.parse(JSON.stringify(DEF_CATS));
+      if(!db.ui)db.ui={navOrder:[],gridOrder:{}};
+      ["budgets","accounts","goals","recurring","debts"].forEach(k=>(db[k]||[]).forEach(it=>{if(!it.id)it.id=id()}));
+      save();fillSelects();applyNavOrder();applyGridOrder();render();alert("Respaldo restaurado.");
+    }
+  }catch(err){alert("El archivo no es un respaldo válido.")}
+  e.target.value="";
+};
+$("clearAll").onclick=()=>{
+  if(confirm("¿Borrar todos los movimientos, cuentas, metas y demás datos?"))
+    if(confirm("Esta acción no se puede deshacer. ¿Confirmas?")){
+      db=JSON.parse(JSON.stringify(DEFAULTS));save();fillSelects();render();
+    }
+};
+
+/* ===== RENDER GLOBAL ===== */
+function render(){
+  renderBrand();
+  renderTx();
+  renderDash();
+  renderBudgets();
+  renderAccounts();
+  renderGoals();
+  renderRecurring();
+  renderDebts();
+  renderReports();
+  renderSettings();
+  renderCats();
+}
+$("dashPeriod").onchange=renderDash;
+$("reportPeriod").onchange=renderReports;
+
+/* ===== INICIO ===== */
+(function init(){
+  applyNavOrder();
+  applyGridOrder();
+  wireSortables();
+  fillSelects();
+  render();
+})();
+</script>
+</body>
+</html>
