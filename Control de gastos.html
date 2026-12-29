@@ -35,7 +35,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:24px 10px}.in
 .nav .drag-handle{font-size:10px;margin-right:3px;letter-spacing:-3px}
 .catrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .catrow:last-child{border-bottom:0}
-/* --- NUEVO: chips de recurrentes --- */
+/* --- chips de recurrentes --- */
 .chipbar{display:flex;gap:6px;flex-wrap:wrap;margin-top:3px}
 .chip{background:#eef0ff;color:#4446b8;padding:7px 11px;font-size:12px;font-weight:650;border-radius:20px;cursor:pointer;border:0;text-align:left;line-height:1.2}
 .chip:hover{background:#e1e3ff}
@@ -95,7 +95,22 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:24px 10px}.in
 <div class="grid two"><div class="card"><h2>Nueva meta de ahorro</h2><div class="field"><label>Nombre de la meta</label><input id="goalName" placeholder="Ej. Fondo de emergencia"></div><div class="field"><label>Objetivo</label><input id="goalTarget" type="text" inputmode="decimal" placeholder="0.00"></div><div class="field"><label>Ya tienes ahorrado</label><input id="goalSaved" type="text" inputmode="decimal" placeholder="0.00"></div><div class="field"><label>Fecha objetivo (opcional)</label><input id="goalDate" type="date"></div><div class="inline-note" id="goalPreview" style="margin-bottom:9px"></div><button id="addGoal">Crear meta</button></div><div class="card"><h2>Consejo de ahorro</h2><p class="muted">Define un objetivo concreto y actualiza el monto ahorrado conforme avances. El progreso, lo que falta y el ahorro mensual sugerido se calculan solos.</p></div></div><div class="card" style="margin-top:14px"><h2>Mis metas</h2><div id="goalRows"></div></div>
 </section>
 <section class="page" id="recurring">
-<div class="grid two"><div class="card"><h2>Registrar pago recurrente</h2><div class="field"><label>Descripción</label><input id="recName" placeholder="Ej. Internet, alquiler, salario"></div><div class="formgrid"><div class="field"><label>Tipo</label><select id="recType"><option value="expense">Gasto</option><option value="income">Ingreso</option></select></div><div class="field"><label>Importe</label><input id="recAmount" type="text" inputmode="decimal"></div><div class="field"><label>Frecuencia</label><select id="recFreq"><option>Semanal</option><option>Quincenal</option><option>Mensual</option><option>Anual</option></select></div><div class="field"><label>Próxima fecha</label><input id="recDate" type="date"></div><div class="field full"><label>Categoría</label><select id="recCat"></select></div></div><button id="addRecurring">Guardar recurrente</button></div><div class="card"><h2>Recordatorio</h2><p class="muted">Los movimientos recurrentes se muestran como próximos pagos. Al pulsar <b>Registrar ahora</b> se abre el modal pre-rellenado con sus datos; puedes modificar cualquier campo antes de guardar y la próxima fecha se calcula automáticamente.</p></div></div><div class="card" style="margin-top:14px"><h2>Pagos e ingresos programados</h2><div id="recRows"></div></div>
+<div class="grid two"><div class="card"><h2>Registrar pago recurrente</h2><div class="field"><label>Descripción</label><input id="recName" placeholder="Ej. Internet, alquiler, salario"></div><div class="formgrid"><div class="field"><label>Tipo</label><select id="recType"><option value="expense">Gasto</option><option value="income">Ingreso</option></select></div><div class="field"><label>Importe</label><input id="recAmount" type="text" inputmode="decimal"></div><div class="field"><label>Frecuencia</label><select id="recFreq"></select></div><div class="field"><label>Próxima fecha</label><input id="recDate" type="date"></div><div class="field full"><label>Categoría</label><select id="recCat"></select></div></div><button id="addRecurring">Guardar recurrente</button></div><div class="card"><h2>Recordatorio</h2><p class="muted">Los movimientos recurrentes se muestran como próximos pagos. Al pulsar <b>Registrar ahora</b> se abre el modal pre-rellenado con sus datos; puedes modificar cualquier campo antes de guardar y la próxima fecha se calcula automáticamente.</p></div></div>
+<div class="card" style="margin-top:14px"><h2>Pagos e ingresos programados</h2><div id="recRows"></div></div>
+<div class="card" style="margin-top:14px">
+  <h2>Frecuencias de pago</h2>
+  <p class="muted">Agrega, renombra, elimina y reordena las frecuencias disponibles en el formulario de recurrentes. Cada frecuencia suma cierta cantidad de días o meses a la próxima fecha.</p>
+  <div class="toolbar">
+    <input id="newFreqName" placeholder="Nombre (ej. Semestral)" style="max-width:200px">
+    <input id="newFreqValue" type="text" inputmode="decimal" placeholder="Cada" style="max-width:90px">
+    <select id="newFreqUnit" style="max-width:130px">
+      <option value="days">Días</option>
+      <option value="months">Meses</option>
+    </select>
+    <button id="addFreq">＋ Agregar</button>
+  </div>
+  <div id="freqRows"></div>
+</div>
 </section>
 <section class="page" id="debts">
 <div class="grid two"><div class="card"><h2>Agregar deuda o préstamo</h2><div class="field"><label>Concepto / a quién debes o quién te debe</label><input id="debtName" placeholder="Ej. Préstamo personal"></div><div class="formgrid"><div class="field"><label>Tipo</label><select id="debtType"><option value="owe">Yo debo</option><option value="owed">Me deben</option></select></div><div class="field"><label>Monto total</label><input id="debtTotal" type="text" inputmode="decimal"></div><div class="field"><label>Saldo pendiente</label><input id="debtRemaining" type="text" inputmode="decimal"></div><div class="field"><label>Fecha límite (opcional)</label><input id="debtDate" type="date"></div></div><button id="addDebt">Guardar deuda</button></div><div class="card"><h2>Seguimiento</h2><p class="muted">Registra las deudas que tienes y los préstamos que otras personas deben pagarte. Al usar <b>Abonar</b> se crea el movimiento automáticamente y el saldo pendiente se recalcula.</p></div></div><div class="card" style="margin-top:14px"><h2>Mis deudas y préstamos</h2><div id="debtRows"></div></div>
@@ -138,7 +153,16 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:24px 10px}.in
 <script>
 const $=id=>document.getElementById(id),KEY="control_gastos_complete_v2";
 const DEF_CATS={expense:["Alimentación","Transporte","Vivienda","Servicios","Salud","Educación","Entretenimiento","Compras","Deudas","Mascotas","Ropa","Impuestos","Otros gastos"],income:["Salario","Negocio","Freelance","Inversiones","Regalos","Ventas","Otros ingresos"]};
-const DEFAULTS={transactions:[],budgets:[],accounts:[],goals:[],recurring:[],debts:[],currency:"GTQ",profile:"",cats:{expense:[...DEF_CATS.expense],income:[...DEF_CATS.income]},ui:{navOrder:[],gridOrder:{}}};
+const DEF_FREQS=[
+  {id:"semanal",name:"Semanal",value:7,unit:"days"},
+  {id:"quincenal",name:"Quincenal",value:15,unit:"days"},
+  {id:"mensual",name:"Mensual",value:1,unit:"months"},
+  {id:"bimestral",name:"Bimestral",value:2,unit:"months"},
+  {id:"trimestral",name:"Trimestral",value:3,unit:"months"},
+  {id:"semestral",name:"Semestral",value:6,unit:"months"},
+  {id:"anual",name:"Anual",value:12,unit:"months"}
+];
+const DEFAULTS={transactions:[],budgets:[],accounts:[],goals:[],recurring:[],debts:[],freqs:JSON.parse(JSON.stringify(DEF_FREQS)),currency:"GTQ",profile:"",cats:{expense:[...DEF_CATS.expense],income:[...DEF_CATS.income]},ui:{navOrder:[],gridOrder:{}}};
 let db=load();
 
 function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
@@ -151,11 +175,20 @@ function load(){
     if(x&&Array.isArray(x.transactions)){
       let d=Object.assign(JSON.parse(JSON.stringify(DEFAULTS)),x);
       if(!d.cats||!Array.isArray(d.cats.expense)||!Array.isArray(d.cats.income))d.cats=JSON.parse(JSON.stringify(DEF_CATS));
+      if(!Array.isArray(d.freqs)||!d.freqs.length)d.freqs=JSON.parse(JSON.stringify(DEF_FREQS));
       if(!d.ui||typeof d.ui!=="object")d.ui={navOrder:[],gridOrder:{}};
       if(!d.ui.gridOrder)d.ui.gridOrder={};
       if(!Array.isArray(d.ui.navOrder))d.ui.navOrder=[];
       ["transactions","budgets","accounts","goals","recurring","debts"].forEach(k=>{(d[k]||[]).forEach(it=>{if(!it.id)it.id=id()})});
       d.transactions.forEach(t=>{if(!t.account)t.account=""});
+      /* Migración: freq antiguo (nombre) → id del catálogo */
+      d.recurring.forEach(r=>{
+        if(typeof r.freq==="string"){
+          const byName=d.freqs.find(f=>f.name.toLowerCase()===r.freq.toLowerCase());
+          if(byName)r.freq=byName.id;
+          else if(!d.freqs.find(f=>f.id===r.freq))r.freq=d.freqs[0]?d.freqs[0].id:"mensual";
+        }
+      });
       return d;
     }
   }catch(e){}
@@ -179,6 +212,28 @@ function mk(d){return (d||"").slice(0,7)}
 function period(a,p){let d=new Date(),m=today().slice(0,7),prev=new Date(d.getFullYear(),d.getMonth()-1,1),pm=`${prev.getFullYear()}-${String(prev.getMonth()+1).padStart(2,"0")}`;return a.filter(x=>p==="all"?true:p==="year"?x.date?.startsWith(String(d.getFullYear())):p==="last"?mk(x.date)===pm:mk(x.date)===m)}
 function accountBalance(aid){let a=db.accounts.find(x=>x.id===aid);if(!a)return 0;let r=db.transactions.filter(t=>t.account===aid);return Number(a.opening||0)+sum(r,"income")-sum(r,"expense")}
 
+/* ===== FRECUENCIAS ===== */
+function freqById(fid){return db.freqs.find(f=>f.id===fid)||db.freqs[0]||null}
+function freqName(fid){const f=db.freqs.find(x=>x.id===fid);return f?f.name:(fid||"—")}
+function addMonths(d,n){
+  const dd=d.getDate();
+  const r=new Date(d.getTime());
+  r.setDate(1);
+  r.setMonth(r.getMonth()+n);
+  const last=new Date(r.getFullYear(),r.getMonth()+1,0).getDate();
+  r.setDate(Math.min(dd,last));
+  return r;
+}
+function nextDate(r){
+  const f=freqById(r.freq);
+  if(!f)return r.date;
+  const d=new Date(r.date+"T12:00:00");
+  let r2;
+  if(f.unit==="days"){r2=new Date(d.getTime());r2.setDate(r2.getDate()+Number(f.value))}
+  else{r2=addMonths(d,Number(f.value))}
+  return `${r2.getFullYear()}-${String(r2.getMonth()+1).padStart(2,"0")}-${String(r2.getDate()).padStart(2,"0")}`;
+}
+
 /* ===== SELECTS ===== */
 function fillSelects(){
   const opt=t=>db.cats[t].map(x=>`<option>${esc(x)}</option>`).join("");
@@ -186,6 +241,9 @@ function fillSelects(){
   $("txCategory").innerHTML=opt(curType);
   $("budgetCat").innerHTML=opt("expense");
   $("recCat").innerHTML=opt($("recType").value||"expense");
+  const curFreq=$("recFreq").value;
+  $("recFreq").innerHTML=db.freqs.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join("");
+  if(curFreq&&db.freqs.some(f=>f.id===curFreq))$("recFreq").value=curFreq;
 }
 function accountsOptions(selected=""){
   $("txAccount").innerHTML='<option value="">Sin asignar</option>'+db.accounts.map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join("");
@@ -286,6 +344,9 @@ function wireSortables(){
   makeSortable($("catRowsIncome"),".catrow",ids=>{
     db.cats.income=ids.map(i=>i.replace(/^inc:/,""));save();fillSelects();render();
   });
+  makeSortable($("freqRows"),".catrow",ids=>{
+    db.freqs=reorderArr(db.freqs,ids);save();fillSelects();render();
+  });
 }
 
 /* ===== MODAL GENÉRICO ===== */
@@ -366,7 +427,7 @@ function txPreview(){
 ["txAmount","txAccount"].forEach(x=>$(x).addEventListener("input",txPreview));
 $("txAccount").addEventListener("change",txPreview);
 
-/* ===== NUEVO: picker de recurrentes en el modal ===== */
+/* ===== PICKER DE RECURRENTES EN EL MODAL ===== */
 function renderRecPicker(){
   const box=$("recPicker");
   if(!db.recurring.length){
@@ -374,7 +435,7 @@ function renderRecPicker(){
     return;
   }
   box.innerHTML=`<label>Usar un recurrente (opcional · toca para rellenar)</label>
-    <div class="chipbar">${db.recurring.map(r=>`<button type="button" class="chip" data-rid="${esc(r.id)}" onclick="pickRecurring('${r.id}',this)" title="${esc(r.name)} · ${r.type==="income"?"Ingreso":"Gasto"} · ${esc(r.freq)} · ${fmt(r.amount)} · Próx: ${esc(r.date)}">${esc(r.name)} · ${fmt(r.amount)}</button>`).join("")}</div>
+    <div class="chipbar">${db.recurring.map(r=>`<button type="button" class="chip" data-rid="${esc(r.id)}" onclick="pickRecurring('${r.id}',this)" title="${esc(r.name)} · ${r.type==="income"?"Ingreso":"Gasto"} · ${esc(freqName(r.freq))} · ${fmt(r.amount)} · Próx: ${esc(r.date)}">${esc(r.name)} · ${fmt(r.amount)}</button>`).join("")}</div>
     <div class="recinfo" id="recInfo"></div>`;
 }
 function pickRecurring(rid,btn){
@@ -392,7 +453,7 @@ function pickRecurring(rid,btn){
   document.querySelectorAll("#recPicker .chip").forEach(c=>c.classList.remove("active"));
   if(btn)btn.classList.add("active");
   const info=$("recInfo");
-  if(info)info.innerHTML=`<span>Rellenado desde <b>${esc(r.name)}</b> · ${r.type==="income"?"Ingreso":"Gasto"} · ${esc(r.freq)} · Próx: ${esc(r.date)}.</span> <button type="button" class="small outline" onclick="clearRecPick()">Quitar</button>`;
+  if(info)info.innerHTML=`<span>Rellenado desde <b>${esc(r.name)}</b> · ${r.type==="income"?"Ingreso":"Gasto"} · ${esc(freqName(r.freq))} · Próx: ${esc(r.date)}.</span> <button type="button" class="small outline" onclick="clearRecPick()">Quitar</button>`;
   txPreview();
 }
 function clearRecPick(){
@@ -412,7 +473,7 @@ $("txForm").onsubmit=e=>{
   const i=db.transactions.findIndex(x=>x.id===tx.id);
   if(i>=0)db.transactions[i]=tx;else db.transactions.push(tx);
   const rid=$("txRecurringId").value;
-  if(rid && !wasEditing && $("txAdvanceRec").checked){
+  if(rid&&!wasEditing&&$("txAdvanceRec").checked){
     const r=db.recurring.find(x=>x.id===rid);
     if(r){r.date=nextDate(r)}
   }
@@ -471,7 +532,7 @@ function renderDash(){
   }).join(""):'<div class="empty">No has creado presupuestos.</div>';
 
   const soon=[...db.recurring].filter(x=>x.date).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,4);
-  $("upcoming").innerHTML=soon.length?soon.map(x=>`<div class="budgethead" style="margin:9px 0"><span>${esc(x.name)} <span class="muted">· ${esc(x.date)}</span></span><b>${fmt(x.amount)}</b></div>`).join(""):'<div class="muted">No hay pagos programados.</div>';
+  $("upcoming").innerHTML=soon.length?soon.map(x=>`<div class="budgethead" style="margin:9px 0"><span>${esc(x.name)} <span class="muted">· ${esc(freqName(x.freq))} · ${esc(x.date)}</span></span><b>${fmt(x.amount)}</b></div>`).join(""):'<div class="muted">No hay pagos programados.</div>';
 }
 
 /* ===== MOVIMIENTOS (lista) ===== */
@@ -638,21 +699,13 @@ function goalPreview(){
 ["goalTarget","goalSaved","goalDate"].forEach(x=>$(x).addEventListener("input",goalPreview));
 
 /* ===== RECURRENTES ===== */
-function nextDate(r){
-  const d=new Date(r.date+"T12:00:00");
-  if(r.freq==="Semanal")d.setDate(d.getDate()+7);
-  else if(r.freq==="Quincenal")d.setDate(d.getDate()+15);
-  else if(r.freq==="Mensual")d.setMonth(d.getMonth()+1);
-  else d.setFullYear(d.getFullYear()+1);
-  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-}
 function renderRecurring(){
   $("recRows").innerHTML=db.recurring.length?db.recurring.map(r=>{
     const late=r.date&&r.date<today();
     return `<div class="row" data-id="${esc(r.id)}">
       <span class="drag-handle" title="Arrastrar para mover">⋮⋮</span>
       <div class="row-main"><b>${esc(r.name)}</b>
-        <div class="muted">${r.type==="income"?"Ingreso":"Gasto"} · ${esc(r.freq)} · ${esc(r.date)} ${late?'<span class="pill warn">Vencido</span>':""}</div></div>
+        <div class="muted">${r.type==="income"?"Ingreso":"Gasto"} · ${esc(freqName(r.freq))} · ${esc(r.date)} ${late?'<span class="pill warn">Vencido</span>':""}</div></div>
       <div class="row-side"><b class="${r.type==="income"?"positive":"negative"}">${fmt(r.amount)}</b>
         <div class="row-actions"><button class="small secondary" onclick="recordRecurring('${r.id}')">Registrar ahora</button><button class="small secondary" onclick="editRecurring('${r.id}')">Editar</button><button class="small danger" onclick="removeRecurring('${r.id}')">✕</button></div>
       </div></div>`;
@@ -674,7 +727,7 @@ function editRecurring(rid){
       {key:"name",label:"Descripción",full:true},
       {key:"type",label:"Tipo",type:"select",options:[{value:"expense",label:"Gasto"},{value:"income",label:"Ingreso"}]},
       {key:"amount",label:"Importe",type:"amount"},
-      {key:"freq",label:"Frecuencia",type:"select",options:["Semanal","Quincenal","Mensual","Anual"]},
+      {key:"freq",label:"Frecuencia",type:"select",options:db.freqs.map(f=>({value:f.id,label:f.name}))},
       {key:"date",label:"Próxima fecha",type:"date"},
       {key:"category",label:"Categoría",type:"select",options:[...new Set([...db.cats.expense,...db.cats.income])],full:true}
     ],
@@ -684,7 +737,6 @@ function editRecurring(rid){
     }
   });
 }
-/* Registrar ahora abre el modal pre-rellenado para poder modificar antes de guardar */
 function recordRecurring(rid){
   const r=db.recurring.find(x=>x.id===rid);if(!r)return;
   modal();
@@ -692,6 +744,58 @@ function recordRecurring(rid){
   pickRecurring(rid,chip);
 }
 function removeRecurring(rid){if(confirm("¿Eliminar este recurrente?")){db.recurring=db.recurring.filter(x=>x.id!==rid);save();render()}}
+
+/* ===== GESTOR DE FRECUENCIAS ===== */
+function renderFreqs(){
+  $("freqRows").innerHTML=db.freqs.length?db.freqs.map(f=>{
+    const used=db.recurring.filter(r=>r.freq===f.id).length;
+    const unit=f.unit==="days"?(f.value===1?"día":"días"):(f.value===1?"mes":"meses");
+    return `<div class="catrow" data-id="${esc(f.id)}">
+      <span class="drag-handle" title="Arrastrar para mover">⋮⋮</span>
+      <div class="row-main"><b>${esc(f.name)}</b> <span class="muted">· cada ${esc(String(f.value))} ${unit} · ${used} uso(s)</span></div>
+      <div class="row-actions">
+        <button class="small secondary" onclick="editFreq('${esc(f.id)}')">Editar</button>
+        <button class="small danger" onclick="removeFreq('${esc(f.id)}')">✕</button>
+      </div></div>`;
+  }).join(""):'<div class="empty">Sin frecuencias.</div>';
+}
+$("addFreq").onclick=()=>{
+  const name=$("newFreqName").value.trim();
+  const value=evalNum($("newFreqValue").value);
+  const unit=$("newFreqUnit").value;
+  if(!name)return alert("Escribe un nombre.");
+  if(!(value>0))return alert("Ingresa un número válido mayor que cero.");
+  if(db.freqs.some(f=>f.name.toLowerCase()===name.toLowerCase()))return alert("Esa frecuencia ya existe.");
+  db.freqs.push({id:id(),name,value,unit});
+  $("newFreqName").value=$("newFreqValue").value="";
+  save();fillSelects();render();
+};
+function editFreq(fid){
+  const f=db.freqs.find(x=>x.id===fid);if(!f)return;
+  openForm({
+    title:"Editar frecuencia",
+    values:{name:f.name,value:f.value,unit:f.unit},
+    fields:[
+      {key:"name",label:"Nombre",full:true},
+      {key:"value",label:"Cada",type:"amount"},
+      {key:"unit",label:"Unidad",type:"select",options:[{value:"days",label:"Días"},{value:"months",label:"Meses"}]}
+    ],
+    onSubmit:v=>{
+      const val=evalNum(v.value);
+      if(!v.name.trim()||!(val>0)){alert("Revisa los datos.");return false}
+      if(v.name.trim().toLowerCase()!==f.name.toLowerCase()&&db.freqs.some(x=>x.id!==f.id&&x.name.toLowerCase()===v.name.trim().toLowerCase())){alert("Esa frecuencia ya existe.");return false}
+      f.name=v.name.trim();f.value=val;f.unit=v.unit;
+      save();fillSelects();render();
+    }
+  });
+}
+function removeFreq(fid){
+  const f=db.freqs.find(x=>x.id===fid);if(!f)return;
+  const used=db.recurring.filter(r=>r.freq===fid).length;
+  if(used)return alert("No se puede eliminar: la frecuencia está en uso en "+used+" recurrente(s).");
+  if(db.freqs.length<=1)return alert("Debe quedar al menos una frecuencia.");
+  if(confirm("¿Eliminar la frecuencia «"+f.name+"»?")){db.freqs=db.freqs.filter(x=>x.id!==fid);save();fillSelects();render()}
+}
 
 /* ===== DEUDAS ===== */
 function renderDebts(){
@@ -859,8 +963,16 @@ $("importFile").onchange=async e=>{
     if(confirm("Restaurar este respaldo reemplazará los datos actuales. ¿Continuar?")){
       db=Object.assign(JSON.parse(JSON.stringify(DEFAULTS)),x);
       if(!db.cats||!Array.isArray(db.cats.expense))db.cats=JSON.parse(JSON.stringify(DEF_CATS));
+      if(!Array.isArray(db.freqs)||!db.freqs.length)db.freqs=JSON.parse(JSON.stringify(DEF_FREQS));
       if(!db.ui)db.ui={navOrder:[],gridOrder:{}};
       ["budgets","accounts","goals","recurring","debts"].forEach(k=>(db[k]||[]).forEach(it=>{if(!it.id)it.id=id()}));
+      db.recurring.forEach(r=>{
+        if(typeof r.freq==="string"){
+          const byName=db.freqs.find(f=>f.name.toLowerCase()===r.freq.toLowerCase());
+          if(byName)r.freq=byName.id;
+          else if(!db.freqs.find(f=>f.id===r.freq))r.freq=db.freqs[0]?db.freqs[0].id:"mensual";
+        }
+      });
       save();fillSelects();applyNavOrder();applyGridOrder();render();alert("Respaldo restaurado.");
     }
   }catch(err){alert("El archivo no es un respaldo válido.")}
@@ -882,6 +994,7 @@ function render(){
   renderAccounts();
   renderGoals();
   renderRecurring();
+  renderFreqs();
   renderDebts();
   renderReports();
   renderSettings();
